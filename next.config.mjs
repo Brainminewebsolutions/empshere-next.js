@@ -29,6 +29,10 @@ const blogRewrites = async () => [
 /** @type {import('next').NextConfig} */
 const sharedConfig = {
   trailingSlash: true,
+  // Always put <title>, canonical and meta robots in <head>. By default Next
+  // streams them into <body> for user agents not on its bot list when
+  // generateMetadata is slow (e.g. a blog post waiting on the database).
+  htmlLimitedBots: /.*/,
   experimental: { agentUpgrade: 'security' },
   images: {
     unoptimized: true,

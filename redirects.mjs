@@ -15,6 +15,9 @@ export const redirectRules = [
   { source: "/canteen-management-solution", destination: "/canteen-management-system/", reason: "Existing WordPress 301" },
   { source: "/hrms", destination: "/human-resource-management-system/", reason: "Existing WordPress 301" },
   { source: "/empay-management-solution", destination: "/payroll-management-solution/", reason: "emPay page moved (was a meta refresh)" },
+  { source: "/time-and-attendance-management-software", destination: "/clms-attendance-shift-overtime-management/", reason: "Old 404 still linked from blog posts, closest topic page" },
+  { source: "/e-on-time-i-time-and-attendance-management-software", destination: "/clms-attendance-shift-overtime-management/", reason: "Old 404, closest topic page" },
+  { source: "/are-you-facing-challenges-while-managing-contract-resources", destination: "/blog/are-you-facing-challenges-while-managing-contract-resources/", reason: "Blog post linked without /blog/" },
 
   // WordPress archives with no equivalent -> blog index
   { source: "/blog/category/:path*", destination: "/blog/", reason: "WordPress category archive" },
@@ -33,8 +36,22 @@ export const redirectRules = [
   { source: "/page-sitemap.xml", destination: "/sitemap.xml", reason: "Old page sitemap" },
 ];
 
-export const redirects = redirectRules.map(({ source, destination }) => ({
-  source,
-  destination,
-  permanent: true,
-}));
+// emsphere.com/* -> https://www.emsphere.com/* in one hop, so only the www copy
+// of each page is crawled (non-www pages were 200s canonicalised to www).
+// Pages keep their trailing slash (trailingSlash: true); files (last segment
+// has a dot, e.g. /sitemap.xml) do not.
+const nonWww = [{ type: "host", value: "emsphere.com" }];
+const wwwRedirects = [
+  { source: "/", has: nonWww, destination: "https://www.emsphere.com/", permanent: true },
+  { source: "/:path((?:.*/)?[^/.]+)", has: nonWww, destination: "https://www.emsphere.com/:path/", permanent: true },
+  { source: "/:path(.*)", has: nonWww, destination: "https://www.emsphere.com/:path", permanent: true },
+];
+
+export const redirects = [
+  ...wwwRedirects,
+  ...redirectRules.map(({ source, destination }) => ({
+    source,
+    destination,
+    permanent: true,
+  })),
+];
