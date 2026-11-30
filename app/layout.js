@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import DemoModal from "@/components/DemoModal";
 import SiteOnly from "@/components/SiteOnly";
+import WebMcpTools from "@/components/WebMcpTools";
 import { DEFAULT_OG_IMAGE, TWITTER_SITE } from "@/lib/seo";
 import { IS_PRODUCTION, SITE_URL as ENV_SITE_URL } from "@/lib/siteUrl";
 
@@ -82,6 +83,7 @@ export default function RootLayout({ children }) {
         <SiteOnly>
           <Footer />
           <DemoModal />
+          <WebMcpTools />
         </SiteOnly>
       </body>
     </html>

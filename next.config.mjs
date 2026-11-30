@@ -66,7 +66,27 @@ const siteHeaders = async () => [
         : []),
     ],
   },
+  // Point AI agents at the Markdown summary and llms.txt (RFC 8288).
+  {
+    source: '/',
+    headers: [
+      {
+        key: 'Link',
+        value: '</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"',
+      },
+    ],
+  },
   ...(await adminHeaders()),
+];
+
+// "Accept: text/markdown" on the home page returns the Markdown version
+// (app/index.md) instead of the HTML. Browsers never send that type.
+const markdownRewrites = [
+  {
+    source: '/',
+    has: [{ type: 'header', key: 'accept', value: '.*text/markdown.*' }],
+    destination: '/index.md',
+  },
 ];
 
 const serverConfig = {
@@ -87,10 +107,14 @@ const serverConfig = {
     NEXT_PUBLIC_FORM_ENDPOINT: process.env.NEXT_PUBLIC_FORM_ENDPOINT || '/api/lead/',
   },
   // Campaign landing pages are static files in public/<slug>/.
-  rewrites: async () => [
-    ...(await blogRewrites()),
-    ...Object.keys(LANDING_PAGES).map((slug) => ({ source: `/${slug}`, destination: `/${slug}/index.html` })),
-  ],
+  rewrites: async () => ({
+    // beforeFiles, so it wins over the prerendered home page.
+    beforeFiles: markdownRewrites,
+    afterFiles: [
+      ...(await blogRewrites()),
+      ...Object.keys(LANDING_PAGES).map((slug) => ({ source: `/${slug}`, destination: `/${slug}/index.html` })),
+    ],
+  }),
 };
 
 const staticConfig = {
