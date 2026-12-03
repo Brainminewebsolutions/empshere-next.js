@@ -222,6 +222,7 @@ export default function LeadForm({
           product: values.product,
           message: values.message.trim(),
           page: window.location.href,
+          page_title: document.title,
           ...getUtm(),
           "cf-turnstile-response": captcha || undefined,
         }),

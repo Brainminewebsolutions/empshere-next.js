@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { count, query, toIso } from "@/lib/db";
+import { looksLikeSpam, messageParts, pagePath } from "@/lib/lead-quality";
 import Pagination, { PAGE_SIZE, pageParam } from "../Pagination";
 import DeleteLeadButton from "./DeleteLeadButton";
 import LeadsBulkForm from "./LeadsBulkForm";
@@ -24,7 +25,7 @@ function nextDay(day: string): string {
 }
 
 type LeadRow = {
-  id: string; created_at: string; form_name: string; name: string; email: string; phone: string; page_title: string; page_url: string;
+  id: string; created_at: string; form_name: string; name: string; email: string; phone: string; message: string; page_title: string; page_url: string;
 };
 
 const formatDate = (value: string) =>
@@ -36,6 +37,11 @@ const formatDate = (value: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+
+function isSpam(lead: LeadRow): boolean {
+  const { company, message } = messageParts(lead.message || "");
+  return looksLikeSpam(lead.name, message, company);
+}
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Search> }) {
   await requireAdmin();
@@ -62,7 +68,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   try {
     [leads, total] = await Promise.all([
       query<LeadRow>(
-        `SELECT id, created_at, form_name, name, email, phone, page_title, page_url FROM leads ${clause}
+        `SELECT id, created_at, form_name, name, email, phone, message, page_title, page_url FROM leads ${clause}
           ORDER BY created_at DESC, id ASC LIMIT ? OFFSET ?`,
         [...args, PAGE_SIZE, (page - 1) * PAGE_SIZE],
       ),
@@ -148,6 +154,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                     <Link href={`/admin/leads/${lead.id}/`} className={styles.cellTitle}>
                       {lead.name || "—"}
                     </Link>
+                    {isSpam(lead) && <span className={`${styles.badge} ${styles.badgeFailed}`} style={{ marginLeft: 8 }}>Possible spam</span>}
                   </td>
                   <td data-label="Contact">
                     <div style={{ minWidth: 0 }}>
@@ -167,7 +174,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                   <td data-label="Page">
                     {lead.page_url ? (
                       <a href={lead.page_url} target="_blank" rel="noopener" className={styles.cellLink}>
-                        {lead.page_title || lead.page_url}
+                        {lead.page_title || pagePath(lead.page_url) || lead.page_url}
                       </a>
                     ) : (
                       lead.page_title || "—"

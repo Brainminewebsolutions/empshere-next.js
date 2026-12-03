@@ -2,24 +2,30 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { queryOne, toIso } from "@/lib/db";
+import { looksLikeSpam, pagePath } from "@/lib/lead-quality";
 import DeleteLeadButton from "../DeleteLeadButton";
 import { DetailSummary, DetailTables, type DetailSection } from "../../DetailTable";
 import styles from "../../../admin.module.css";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// The website form saves "Company: X", "Product: Y" and the visitor's message
-// as one text block (see app/api/lead/route.js); split them back out.
+// The website form saves "Company: X", "Product: Y", "Landing page: URL",
+// "Campaign: tags" and the visitor's message as one text block (see
+// app/api/lead/route.js); split them back out.
 function splitMessage(text: string) {
   let company = "";
   let product = "";
+  let landingPage = "";
+  let campaign = "";
   const rest: string[] = [];
   for (const line of text.split("\n")) {
     if (!company && /^Company:\s*/.test(line)) company = line.replace(/^Company:\s*/, "").trim();
     else if (!product && /^Product:\s*/.test(line)) product = line.replace(/^Product:\s*/, "").trim();
+    else if (!rest.length && !landingPage && /^Landing page:\s*/.test(line)) landingPage = line.replace(/^Landing page:\s*/, "").trim();
+    else if (!rest.length && !campaign && /^Campaign:\s*/.test(line)) campaign = line.replace(/^Campaign:\s*/, "").trim();
     else rest.push(line);
   }
-  return { company, product, message: rest.join("\n").trim() };
+  return { company, product, landingPage, campaign, message: rest.join("\n").trim() };
 }
 
 export default async function LeadPage({ params }: { params: Promise<{ id: string }> }) {
@@ -41,7 +47,8 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       dash(url)
     );
 
-  const { company, product, message } = splitMessage(lead.message || "");
+  const { company, product, landingPage, campaign, message } = splitMessage(lead.message || "");
+  const spam = looksLikeSpam(lead.name, message, company);
   const received = new Date(toIso(lead.created_at) ?? "").toLocaleString("en-GB", {
     timeZone: "Asia/Kolkata",
     dateStyle: "full",
@@ -70,9 +77,11 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
     {
       title: "Source & device",
       rows: [
-        ["Page", dash(lead.page_title)],
+        ["Page", dash(lead.page_title || pagePath(lead.page_url))],
         ["Page URL", link(lead.page_url)],
         ["Came from", lead.referrer ? link(lead.referrer) : "Direct / unknown"],
+        ["Landing page", link(landingPage)],
+        ["Campaign", dash(campaign)],
         ["Device", dash(lead.device)],
         ["IP address", dash(lead.ip)],
       ],
@@ -94,7 +103,12 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
       <DetailSummary
         name={lead.name}
         subtitle={[company, product].filter(Boolean).join(" · ") || lead.email}
-        badges={lead.form_name ? <span className={`${styles.badge} ${styles.badgeAdmin}`}>{lead.form_name}</span> : undefined}
+        badges={
+          <>
+            {lead.form_name && <span className={`${styles.badge} ${styles.badgeAdmin}`}>{lead.form_name}</span>}
+            {spam && <span className={`${styles.badge} ${styles.badgeFailed}`}>Possible spam</span>}
+          </>
+        }
         meta={[["Received", new Date(toIso(lead.created_at) ?? "").toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", dateStyle: "medium" })]]}
       />
       <DetailTables sections={sections} />

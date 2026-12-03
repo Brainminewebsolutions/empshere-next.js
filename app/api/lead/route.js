@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { exec } from "@/lib/db";
+import { count, exec } from "@/lib/db";
 import { sendMail } from "@/lib/email/mailer";
 import { leadEmail, thankYouEmail } from "@/lib/email/templates";
 import { UTM_FIELDS } from "@/lib/utm";
@@ -18,11 +18,37 @@ import { verifyTurnstile } from "@/lib/turnstile";
       already delivered, so the request still succeeds.
    -------------------------------------------------------------------- */
 
-const LIMITS = { name: 120, email: 160, mobile: 20, company: 160, product: 120, message: 5000, page: 500 };
+const LIMITS = { name: 120, email: 160, mobile: 20, company: 160, product: 120, message: 5000, page: 500, page_title: 200 };
 for (const key of UTM_FIELDS) LIMITS[key] = 200;
 LIMITS.landing_page = 500;
 LIMITS.referrer = 500;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+// Flood guard: at most this many saved leads per IP in the window.
+const FLOOD_MAX = 5;
+const FLOOD_WINDOW_MS = 15 * 60 * 1000;
+
+const hasDatabase = () => Boolean(process.env.DB_NAME || process.env.DATABASE_URL);
+
+// A database problem must never block a real lead, so errors let it through.
+async function isFlooding(ip) {
+  if (!ip || !hasDatabase()) return false;
+  try {
+    const recent = await count("SELECT COUNT(*) AS n FROM leads WHERE ip = ? AND created_at >= ?", [ip.slice(0, 64), new Date(Date.now() - FLOOD_WINDOW_MS)]);
+    return recent >= FLOOD_MAX;
+  } catch (error) {
+    console.error("[api/lead] flood check failed:", error?.message || error);
+    return false;
+  }
+}
+
+const pathOf = (url) => {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return "";
+  }
+};
 
 const fail = (status, error, extra) => Response.json({ ok: false, error, ...extra }, { status });
 
@@ -51,6 +77,7 @@ export async function POST(request) {
     product: clean(input, "product"),
     message: clean(input, "message"),
     page: clean(input, "page"),
+    pageTitle: clean(input, "page_title"),
     submittedAt: new Date(),
     // UTM tags, ad click IDs, landing page and referrer (lib/utm.js).
     tracking: Object.fromEntries([...UTM_FIELDS, "landing_page", "referrer"].map((key) => [key, clean(input, key)])),
@@ -70,13 +97,25 @@ export async function POST(request) {
   if (fields.length) return fail(422, "invalid", { fields });
 
   const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  if (await isFlooding(ip)) return fail(429, "too_many_requests");
   if (!(await verifyTurnstile(input["cf-turnstile-response"], ip))) return fail(403, "captcha_failed");
 
   const leadTo = process.env.LEAD_TO || process.env.SMTP_USER;
 
-  if (process.env.DB_NAME) {
+  if (hasDatabase()) {
     try {
-      const details = [lead.company && `Company: ${lead.company}`, lead.product && `Product: ${lead.product}`, lead.message]
+      const campaign = UTM_FIELDS.filter((key) => lead.tracking[key])
+        .map((key) => `${key}=${lead.tracking[key]}`)
+        .join(", ");
+      // Header lines are split back out by Admin -> Leads. They come before the
+      // message so that a long message cannot push them past the column limit.
+      const details = [
+        lead.company && `Company: ${lead.company}`,
+        lead.product && `Product: ${lead.product}`,
+        lead.tracking.landing_page && `Landing page: ${lead.tracking.landing_page}`,
+        campaign && `Campaign: ${campaign.replace(/[\r\n]+/g, " ")}`,
+        lead.message,
+      ]
         .filter(Boolean)
         .join("\n");
       await exec(
@@ -90,7 +129,7 @@ export async function POST(request) {
           lead.email.slice(0, 190),
           lead.mobile.slice(0, 40),
           details.slice(0, 2000),
-          "",
+          (lead.pageTitle || pathOf(lead.page)).slice(0, 200),
           lead.page.slice(0, 500),
           (lead.tracking.referrer || "").slice(0, 500),
           (request.headers.get("user-agent") || "").slice(0, 255),
