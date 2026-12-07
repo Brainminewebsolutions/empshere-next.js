@@ -6,7 +6,7 @@ import TrustedLogos from "@/components/TrustedLogos";
 import { TESTIMONIALS } from "@/lib/testimonials";
 import Link from "next/link";
 import BackToTop from "@/components/BackToTop";
-import StopwatchCounter from "@/components/StopwatchCounter";
+import CountUp from "@/components/CountUp";
 import { Instrument_Sans, Inter } from "next/font/google";
 
 // Self-hosted by next/font (no request to Google Fonts at runtime).
@@ -1848,11 +1848,7 @@ export default function AboutUsPage() {
                   {index > 0 && <span className="statDivider" aria-hidden="true" />}
                   <div className="statItem">
                     <span className="statValue">
-                      <StopwatchCounter
-                        value={stat.value}
-                        suffix={stat.suffix}
-                        delay={index * 90}
-                      />
+                      <CountUp end={stat.value} suffix={stat.suffix} />
                     </span>
                     <span className="statLabel">{stat.label}</span>
                   </div>

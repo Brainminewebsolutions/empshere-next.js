@@ -22,7 +22,9 @@ import automationImg from "../images/headcount-management-software/feature-autom
 import alertsImg from "../images/headcount-management-software/feature-red-zone-sms-email-alerts.webp";
 import { Lifebuoy, ShieldCheck, UsersFour } from "@phosphor-icons/react/ssr";
 import { DEFAULT_OG_IMAGE, TWITTER_SITE } from "@/lib/seo";
-import { jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import FaqSection from "@/components/FaqSection";
+import { faqPageNode, jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import { seoFaqs } from "@/lib/seoFaqs";
 
 
 // Title and description are the page's Rank Math values on the current site.
@@ -216,6 +218,7 @@ const jsonLd = productPageJsonLd({
   subCategory: "Headcount Management Software",
   pageName: "Headcount Management Software",
   breadcrumbName: "Headcount Management Software",
+  extraNodes: [faqPageNode(PAGE_URL, seoFaqs["headcount-management-software"])],
 });
 
 /* --------------------------------------------------------------------
@@ -399,6 +402,8 @@ export default function HeadcountManagementSoftwarePage() {
       </section>
 
       {/* Our Flagship Products */}
+      <FaqSection faqs={seoFaqs["headcount-management-software"]} name="page-faq" />
+
       <FlagshipProducts className="bg-[#FFFFFA]" />
 
       {/* Contact CTA — same as the other product pages */}

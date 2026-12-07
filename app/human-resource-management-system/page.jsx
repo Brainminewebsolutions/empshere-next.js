@@ -36,7 +36,7 @@ import exitImg from "../images/human-resource-management-system/emexit-employee-
 import expenseImg from "../images/human-resource-management-system/emexpense-claims-dashboard-laptop.webp";
 import helpdeskImg from "../images/human-resource-management-system/emhelpdesk-support-agents-headsets.webp";
 import analyticsImg from "../images/human-resource-management-system/emworkforce-analytics-charts-illustration.webp";
-import { jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import { faqPageNode, jsonLdScript, productPageJsonLd } from "@/lib/schema";
 import { DEFAULT_OG_IMAGE, TWITTER_SITE } from "@/lib/seo";
 
 
@@ -563,6 +563,7 @@ const jsonLd = productPageJsonLd({
   subCategory: "Human Resource Management Software",
   pageName: "Human Resource Management System, SAP HRMS Software",
   breadcrumbName: "Human Resource Management System",
+  extraNodes: [faqPageNode(PAGE_URL, faqs)],
 });
 
 /* --------------------------------------------------------------------

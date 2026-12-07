@@ -42,7 +42,7 @@ import partnerHanvon from "../images/contract-labour-management-system-software/
 import partnerVirdi from "../images/contract-labour-management-system-software/partner-logo-virdi.webp";
 import partnerNitgen from "../images/contract-labour-management-system-software/partner-logo-nitgen.webp";
 import { ArrowsOut, CalendarCheck, ChartBar, ChartLineUp, ChartPieSlice, Clock, Cloud, CursorClick, EnvelopeSimple, FileText, FirstAidKit, GearSix, HardDrives, HardHat, Headset, IdentificationCard, ListChecks, ListMagnifyingGlass, Money, PlugsConnected, Scales, ShieldCheck, SlidersHorizontal, Sparkle, Stamp, Star, TrendUp, Trophy, UserCheck, UserGear, UsersThree } from "@phosphor-icons/react/ssr";
-import { jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import { faqPageNode, jsonLdScript, productPageJsonLd } from "@/lib/schema";
 import { DEFAULT_OG_IMAGE, TWITTER_SITE } from "@/lib/seo";
 
 
@@ -467,6 +467,7 @@ const jsonLd = productPageJsonLd({
   subCategory: "Contract Labour Management Software",
   pageName: "Contract Labour Management System",
   breadcrumbName: "Contract Labour Management System",
+  extraNodes: [faqPageNode(PAGE_URL, faqs)],
 });
 
 /* --------------------------------------------------------------------

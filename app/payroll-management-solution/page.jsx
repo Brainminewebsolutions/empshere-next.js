@@ -35,15 +35,17 @@ import salaryComputationImg from "../images/payroll-management-solution/salary-c
 import reconciliationImg from "../images/payroll-management-solution/salary-monthly-reconciliation-reports.webp";
 import payslipImg from "../images/payroll-management-solution/payslip-generation-dashboard.webp";
 import { ArrowsClockwise, Bank, Briefcase, Certificate, ChartBar, ClockCounterClockwise, Files, FirstAidKit, Gift, HandCoins, Key, ListMagnifyingGlass, Percent, PiggyBank, Receipt, Scales, SlidersHorizontal, Target, TreeStructure, UsersThree, Wallet, ChartLineUp } from "@phosphor-icons/react/ssr";
-import { jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import FaqSection from "@/components/FaqSection";
+import { faqPageNode, jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import { seoFaqs } from "@/lib/seoFaqs";
 import { DEFAULT_OG_IMAGE, TWITTER_SITE } from "@/lib/seo";
 
 
 // Title and description are the page's Rank Math values on the current site.
 const PAGE_URL = "https://www.emsphere.com/payroll-management-solution/";
-const PAGE_TITLE = "emPay Management System, emPay Software India - Emsphere";
+const PAGE_TITLE = "Payroll Management System, Payroll Software India - Emsphere";
 const PAGE_DESCRIPTION =
-  "Efficient emPay Management System and Software in Pune, India. Simplify Salary Processes with emPay, Our Comprehensive emPay Software";
+  "Efficient Payroll Management System and Software in Pune, India. Simplify Payroll Processes with Our Comprehensive Payroll Software";
 const OG_IMAGE = heroIllustration.src;
 
 export const metadata = {
@@ -319,6 +321,7 @@ const jsonLd = productPageJsonLd({
   subCategory: "Payroll Management Software",
   pageName: "Payroll Management System",
   breadcrumbName: "Payroll Management System",
+  extraNodes: [faqPageNode(PAGE_URL, seoFaqs["payroll-management-solution"])],
 });
 
 /* --------------------------------------------------------------------
@@ -801,6 +804,8 @@ export default function EmPayPage() {
       </section>
 
       {/* Our Flagship Products */}
+      <FaqSection faqs={seoFaqs["payroll-management-solution"]} name="page-faq" />
+
       <FlagshipProducts className="bg-[#FFFFFA]" />
 
       {/* Contact CTA — same as the home / HRMS pages */}

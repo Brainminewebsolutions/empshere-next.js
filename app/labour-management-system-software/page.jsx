@@ -35,7 +35,9 @@ import manpowerImg from "../images/workforce-management-system/consulting-sessio
 import complianceImg from "../images/payroll-management-solution/salary-monthly-reconciliation-reports.webp";
 import attendanceDashImg from "../images/clms-attendance-shift-overtime-management/hero-attendance-shift-overtime-dashboard.webp";
 import { TWITTER_SITE } from "@/lib/seo";
-import { jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import FaqSection from "@/components/FaqSection";
+import { faqPageNode, jsonLdScript, productPageJsonLd } from "@/lib/schema";
+import { seoFaqs } from "@/lib/seoFaqs";
 
 // Title and description are the page's Rank Math values on the current site.
 const PAGE_URL = "https://www.emsphere.com/labour-management-system-software/";
@@ -301,6 +303,7 @@ const jsonLd = productPageJsonLd({
   subCategory: "Labour Management System Software",
   pageName: "Comprehensive Labour Management System",
   breadcrumbName: "Labour Management System Software",
+  extraNodes: [faqPageNode(PAGE_URL, seoFaqs["labour-management-system-software"])],
 });
 
 /* --------------------------------------------------------------------
@@ -608,6 +611,8 @@ export default function LabourManagementSystemSoftwarePage() {
       </section>
 
       {/* Our Flagship Products */}
+      <FaqSection faqs={seoFaqs["labour-management-system-software"]} name="page-faq" />
+
       <FlagshipProducts className="bg-[#FFFFFA]" />
 
       {/* Contact CTA — same as the other product pages */}

@@ -33,6 +33,7 @@ export const metadata = {
   alternates: {
     canonical: "https://www.emsphere.com/careers/",
   },
+  robots: { index: true, follow: true },
   openGraph: {
     title: PAGE_TITLE,
     description:

@@ -5,7 +5,10 @@ import { Instrument_Sans, Inter } from "next/font/google";
 import ScrollReveal from "@/components/ScrollReveal";
 import BackToTop from "@/components/BackToTop";
 import FlagshipProducts from "@/components/FlagshipProducts";
+import FaqSection from "@/components/FaqSection";
 import { DEFAULT_OG_IMAGE, TWITTER_SITE } from "@/lib/seo";
+import { faqPageNode, jsonLdScript } from "@/lib/schema";
+import { seoFaqs } from "@/lib/seoFaqs";
 
 /* --------------------------------------------------------------------
    Shared layout for the CLMS module pages (/clms-*). Each page passes its
@@ -131,6 +134,12 @@ export default function ClmsModulePage({
   features,
   workflow,
 }) {
+  // FAQs from the SEO review, keyed by the page's URL slug.
+  const faqs = seoFaqs[pageUrl.split("/").filter(Boolean).pop()] || [];
+  const faqJsonLd = faqs.length
+    ? { "@context": "https://schema.org", ...faqPageNode(pageUrl, faqs) }
+    : null;
+
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -251,6 +260,8 @@ export default function ClmsModulePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c") }}
       />
+
+      {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(faqJsonLd)} />}
 
       {/* Hero — fills the first screen below the sticky header (88px + 1px border) */}
       <section
@@ -382,6 +393,8 @@ export default function ClmsModulePage({
           </ol>
         </div>
       </section>
+
+      {faqs.length > 0 && <FaqSection faqs={faqs} name="clms-module-faq" />}
 
       {/* Our Flagship Products */}
       <FlagshipProducts accentColor={ACCENT} className="bg-[#FFFFFA]" />
