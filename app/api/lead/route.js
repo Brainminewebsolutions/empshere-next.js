@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { count, exec } from "@/lib/db";
 import { sendMail } from "@/lib/email/mailer";
-import { leadEmail, thankYouEmail } from "@/lib/email/templates";
+import { formatIndiaTime, leadEmail, leadSource, thankYouEmail } from "@/lib/email/templates";
 import { UTM_FIELDS } from "@/lib/utm";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -16,6 +17,9 @@ import { verifyTurnstile } from "@/lib/turnstile";
       logged and never blocks the email.
    5. Emails the visitor a thank-you. If only this one fails, the lead is
       already delivered, so the request still succeeds.
+   6. Appends the lead to the Google Sheet (WEBSITE_SHEETS_URL, script in
+      deploy/google-sheet-organic-leads.gs). Runs after the response, so it
+      never delays or blocks the visitor.
    -------------------------------------------------------------------- */
 
 const LIMITS = { name: 120, email: 160, mobile: 20, company: 160, product: 120, message: 5000, page: 500, page_title: 200 };
@@ -51,6 +55,24 @@ const pathOf = (url) => {
 };
 
 const fail = (status, error, extra) => Response.json({ ok: false, error, ...extra }, { status });
+
+async function logToSheet(lead) {
+  const url = process.env.WEBSITE_SHEETS_URL;
+  if (!url) return;
+  const { tracking, submittedAt, pageTitle, ...fields } = lead;
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...fields, ...tracking, timestamp: formatIndiaTime(submittedAt), lead_source: leadSource(tracking) }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const data = await res.json();
+    if (!res.ok || data?.result !== "success") throw new Error(data?.error || `HTTP ${res.status}`);
+  } catch (error) {
+    console.error("[api/lead] Google Sheet logging failed:", error?.message || error);
+  }
+}
 
 function clean(input, key) {
   const value = typeof input[key] === "string" ? input[key].trim() : "";
@@ -101,6 +123,8 @@ export async function POST(request) {
   if (!(await verifyTurnstile(input["cf-turnstile-response"], ip))) return fail(403, "captcha_failed");
 
   const leadTo = process.env.LEAD_TO || process.env.SMTP_USER;
+  // Registered before the email so the sheet still gets the lead if mail fails.
+  after(() => logToSheet(lead));
 
   if (hasDatabase()) {
     try {
