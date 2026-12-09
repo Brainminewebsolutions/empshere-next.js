@@ -58,6 +58,18 @@ const ICONS: Record<string, React.ReactNode> = {
       <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
     </>
   ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" />
+    </>
+  ),
+  sheet: (
+    <>
+      <rect x="4" y="3.5" width="16" height="17" rx="2" />
+      <path d="M4 9.5h16M4 15h16M10 9.5v11" />
+    </>
+  ),
   website: (
     <>
       <path d="M14 4h6v6M20 4l-8.5 8.5" />
@@ -66,7 +78,7 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-function Icon({ name }: { name: string }) {
+export function Icon({ name }: { name: string }) {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {ICONS[name]}
@@ -90,6 +102,7 @@ export default function NavLinks({ isAdmin }: { isAdmin: boolean }) {
         ]
       : []),
     { href: "/admin/account/", label: "My account", icon: "account", active: pathname.startsWith("/admin/account") },
+    ...(isAdmin ? [{ href: "/admin/settings/", label: "Settings", icon: "settings", active: pathname.startsWith("/admin/settings") }] : []),
   ];
 
   return (

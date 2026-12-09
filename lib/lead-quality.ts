@@ -1,5 +1,6 @@
-// Display helpers for Admin -> Leads. "Possible spam" is only a label worked
-// out when the page is shown: nothing is blocked, hidden or deleted.
+// "Possible spam" is a label shown in Admin -> Leads. Such leads are still
+// emailed and saved, but the lead APIs keep them out of the Google Sheet.
+// Nothing is blocked, hidden or deleted.
 
 const JUNK_WORDS = /^(hacker|hack|test|testing|asdf+|qwerty|xxx+|abc+|hi|hii+|hello)[\s.!?]*$/i;
 

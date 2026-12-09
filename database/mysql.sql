@@ -208,3 +208,12 @@ CREATE TABLE IF NOT EXISTS `job_applications` (
   KEY `idx_apps_created` (`created_at`),
   KEY `idx_apps_job` (`job_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Admin settings (Admin -> Settings), e.g. the leads Google Sheet link.
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `settings` (
+  `setting_key`   VARCHAR(100) NOT NULL,
+  `setting_value` TEXT         NOT NULL,
+  PRIMARY KEY (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

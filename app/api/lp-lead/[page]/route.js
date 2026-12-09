@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { exec } from "@/lib/db";
 import { sendMail } from "@/lib/email/mailer";
 import { escapeHtml, landingLeadEmail } from "@/lib/email/templates";
+import { looksLikeSpam } from "@/lib/lead-quality";
 import { LANDING_PAGES } from "@/lib/landingPages.mjs";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -192,7 +193,9 @@ export async function POST(request, { params }) {
   const sheetFields = { ...raw };
   delete sheetFields["cf-turnstile-response"];
   delete sheetFields.is_ajax;
-  const sheet = await logToSheet({
+  // Junk such as name "test" is kept out of the sheet (still emailed and saved).
+  const spam = looksLikeSpam(lead.name, lead.message, lead.company);
+  const sheet = spam ? null : await logToSheet({
     ...sheetFields,
     page_name: config.pageName,
     lead_id: leadId,

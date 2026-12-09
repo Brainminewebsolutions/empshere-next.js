@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { count, query, toIso } from "@/lib/db";
+import { leadsWhere, parseLeadFilters } from "@/lib/leads-filter";
 import { looksLikeSpam, messageParts, pagePath } from "@/lib/lead-quality";
 import Pagination, { PAGE_SIZE, pageParam } from "../Pagination";
 import DeleteLeadButton from "./DeleteLeadButton";
@@ -10,19 +11,6 @@ import styles from "../../admin.module.css";
 type Search = { q?: string; from?: string; to?: string; page?: string };
 
 const TIMEZONE = "Asia/Kolkata";
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-// Midnight at the start of an Indian calendar day ("2026-10-28") as a UTC
-// instant (IST is a fixed UTC+5:30), so the filter matches the dates shown.
-function istMidnight(day: string): Date {
-  return new Date(new Date(`${day}T00:00:00Z`).getTime() - 5.5 * 3600_000);
-}
-
-function nextDay(day: string): string {
-  const d = new Date(`${day}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
 
 type LeadRow = {
   id: string; created_at: string; form_name: string; name: string; email: string; phone: string; message: string; page_title: string; page_url: string;
@@ -46,21 +34,9 @@ function isSpam(lead: LeadRow): boolean {
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Search> }) {
   await requireAdmin();
   const params = await searchParams;
-  const q = (params.q ?? "").trim().slice(0, 100);
-  const from = DATE_RE.test(params.from ?? "") ? params.from! : "";
-  const to = DATE_RE.test(params.to ?? "") ? params.to! : "";
+  const { q, from, to } = parseLeadFilters(params);
   const page = pageParam(params.page);
-
-  const where: string[] = [];
-  const args: (string | Date)[] = [];
-  if (q) {
-    const like = `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
-    where.push("(name LIKE ? OR email LIKE ? OR phone LIKE ?)");
-    args.push(like, like, like);
-  }
-  if (from) { where.push("created_at >= ?"); args.push(istMidnight(from)); }
-  if (to) { where.push("created_at < ?"); args.push(istMidnight(nextDay(to))); }
-  const clause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  const { clause, args } = leadsWhere({ q, from, to });
 
   let leads: LeadRow[] = [];
   let total = 0;
@@ -90,12 +66,26 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     return `/admin/leads/${s ? `?${s}` : ""}`;
   };
 
+  const exportHref = (format: string) => {
+    const sp = new URLSearchParams({ format });
+    if (q) sp.set("q", q);
+    if (from) sp.set("from", from);
+    if (to) sp.set("to", to);
+    return `/admin/leads/export/?${sp.toString()}`;
+  };
+
   const pagination = <Pagination page={page} total={total} noun={["lead", "leads"]} hrefFor={pageHref} />;
 
   return (
     <>
       <div className={styles.pageHeader}>
         <h1>Leads</h1>
+        <div className={styles.row} style={{ gap: 8 }}>
+          <span className={styles.muted}>Export{filtered ? " filtered" : " all"}:</span>
+          <a href={exportHref("csv")} className={styles.button} title="Opens in Google Sheets and Excel (File > Import)">CSV (Sheets)</a>
+          <a href={exportHref("docx")} className={styles.button}>Word</a>
+          <a href={exportHref("pdf")} className={styles.button}>PDF</a>
+        </div>
       </div>
       <p className={styles.pageIntro}>Every enquiry from the website forms (contact page, demo requests and product pages), newest first.</p>
 

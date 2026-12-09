@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { count, exec } from "@/lib/db";
 import { sendMail } from "@/lib/email/mailer";
 import { formatIndiaTime, leadEmail, leadSource, thankYouEmail } from "@/lib/email/templates";
+import { looksLikeSpam } from "@/lib/lead-quality";
 import { UTM_FIELDS } from "@/lib/utm";
 import { verifyTurnstile } from "@/lib/turnstile";
 
@@ -17,7 +18,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
       logged and never blocks the email.
    5. Emails the visitor a thank-you. If only this one fails, the lead is
       already delivered, so the request still succeeds.
-   6. Appends the lead to the Google Sheet (WEBSITE_SHEETS_URL, script in
+   6. Appends the lead to the Google Sheet unless it looks like spam (WEBSITE_SHEETS_URL, script in
       deploy/google-sheet-organic-leads.gs). Runs after the response, so it
       never delays or blocks the visitor.
    -------------------------------------------------------------------- */
@@ -124,7 +125,9 @@ export async function POST(request) {
 
   const leadTo = process.env.LEAD_TO || process.env.SMTP_USER;
   // Registered before the email so the sheet still gets the lead if mail fails.
-  after(() => logToSheet(lead));
+  // Junk such as name "test" is kept out of the sheet; it still goes to the
+  // email and Admin -> Leads (where it is labelled "Possible spam").
+  if (!looksLikeSpam(lead.name, lead.message, lead.company)) after(() => logToSheet(lead));
 
   if (hasDatabase()) {
     try {

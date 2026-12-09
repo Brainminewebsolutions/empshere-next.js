@@ -190,3 +190,10 @@ ALTER TABLE media          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leads          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE jobs           ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_applications ENABLE ROW LEVEL SECURITY;
+
+-- Admin settings (Admin -> Settings), e.g. the leads Google Sheet link.
+CREATE TABLE IF NOT EXISTS settings (
+  setting_key   VARCHAR(100) NOT NULL PRIMARY KEY,
+  setting_value TEXT         NOT NULL
+);
+ALTER TABLE settings ENABLE ROW LEVEL SECURITY;

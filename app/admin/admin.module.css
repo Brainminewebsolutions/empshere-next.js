@@ -251,6 +251,12 @@
 .scrim,
 .drawerClose { display: none; }
 
+.topActions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
 .pageHeader {
   display: flex;
   align-items: center;
