@@ -26,6 +26,9 @@ const blogRewrites = async () => [
   { source: '/blog/:path*', destination: '/blogs/:path*' },
 ];
 
+// Date of this build; the pages sitemap (lib/sitemaps.js) uses it as lastmod.
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
+
 /** @type {import('next').NextConfig} */
 const sharedConfig = {
   trailingSlash: true,
@@ -103,13 +106,15 @@ const serverConfig = {
   headers: siteHeaders,
   redirects: async () => redirects,
   env: {
+    BUILD_DATE,
     // Where LeadForm posts; see the note at the top of this file.
     NEXT_PUBLIC_FORM_ENDPOINT: process.env.NEXT_PUBLIC_FORM_ENDPOINT || '/api/lead/',
   },
   // Campaign landing pages are static files in public/<slug>/.
   rewrites: async () => ({
     // beforeFiles, so it wins over the prerendered home page.
-    beforeFiles: markdownRewrites,
+    // /sitemap.xml is a reserved Next.js file name, so the index lives in app/sitemap-index.
+    beforeFiles: [{ source: '/sitemap.xml', destination: '/sitemap-index' }, ...markdownRewrites],
     afterFiles: [
       ...(await blogRewrites()),
       ...Object.keys(LANDING_PAGES).map((slug) => ({ source: `/${slug}`, destination: `/${slug}/index.html` })),
@@ -121,6 +126,7 @@ const staticConfig = {
   ...sharedConfig,
   output: 'export',
   env: {
+    BUILD_DATE,
     NEXT_PUBLIC_FORM_ENDPOINT: process.env.NEXT_PUBLIC_FORM_ENDPOINT || '/api/lead.php',
   },
 };

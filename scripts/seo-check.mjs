@@ -1,11 +1,15 @@
 // Usage: node scripts/seo-check.mjs [baseUrl]   (default http://localhost:3000)
-// For every URL in /sitemap.xml: 200, one canonical equal to the production URL, no noindex,
+// For every URL in /sitemap.xml (and the sitemaps it lists): 200, one canonical equal to the production URL, no noindex,
 // one H1, title + description, valid JSON-LD.
 const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
 const PROD = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.emsphere.com").replace(/\/$/, "");
 
-const xml = await (await fetch(`${base}/sitemap.xml`)).text();
-const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const locs = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+// /sitemap.xml is an index of the pages and blog sitemaps.
+const urls = [];
+for (const sitemap of locs(await (await fetch(`${base}/sitemap.xml`)).text())) {
+  urls.push(...locs(await (await fetch(base + new URL(sitemap).pathname)).text()));
+}
 console.log(`${urls.length} sitemap URLs`);
 let failed = 0;
 const rows = [];
