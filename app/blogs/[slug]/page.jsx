@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import BackToTop from "@/components/BackToTop";
+import FaqSection from "@/components/FaqSection";
 import ScrollReveal from "@/components/ScrollReveal";
 import BlogCard, { PostImage } from "@/components/blog/BlogCard";
 import BlogCta from "@/components/blog/BlogCta";
@@ -357,6 +358,9 @@ export default async function BlogPostPage({ params }) {
           </aside>
         </div>
       </section>
+
+      {/* FAQs (added in the admin; the FAQPage schema is emitted above) */}
+      {post.faqs.length > 0 && <FaqSection faqs={post.faqs} name="blog-faq" />}
 
       {/* Related */}
       {related.length > 0 && (
