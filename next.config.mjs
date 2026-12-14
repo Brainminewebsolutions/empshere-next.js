@@ -92,6 +92,18 @@ const markdownRewrites = [
   },
 ];
 
+// Hacked-site spam and WordPress internals that were indexed before the
+// migration (/krnlq/m779144.html, /lfxormenu-5.html, /wp-includes/..., wp-*.php).
+// They have no replacement, so answer 410 Gone (app/api/gone) instead of
+// redirecting them to a real page, which Google would treat as a soft 404.
+const goneRewrites = [
+  { source: '/:a([a-z]{5})/:b([a-z][0-9]+).html', destination: '/api/gone' },
+  { source: '/:a([a-z]+menu-[0-9]+).html', destination: '/api/gone' },
+  { source: '/wp-includes/:path*', destination: '/api/gone' },
+  { source: '/wp-admin/:path*', destination: '/api/gone' },
+  { source: '/:file(wp-[^/]+\\.php)', destination: '/api/gone' },
+];
+
 const serverConfig = {
   ...sharedConfig,
   experimental: {
@@ -114,7 +126,7 @@ const serverConfig = {
   rewrites: async () => ({
     // beforeFiles, so it wins over the prerendered home page.
     // /sitemap.xml is a reserved Next.js file name, so the index lives in app/sitemap-index.
-    beforeFiles: [{ source: '/sitemap.xml', destination: '/sitemap-index' }, ...markdownRewrites],
+    beforeFiles: [{ source: '/sitemap.xml', destination: '/sitemap-index' }, ...goneRewrites, ...markdownRewrites],
     afterFiles: [
       ...(await blogRewrites()),
       ...Object.keys(LANDING_PAGES).map((slug) => ({ source: `/${slug}`, destination: `/${slug}/index.html` })),

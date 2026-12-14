@@ -19,6 +19,25 @@ export const redirectRules = [
   { source: "/e-on-time-i-time-and-attendance-management-software", destination: "/clms-attendance-shift-overtime-management/", reason: "Old 404, closest topic page" },
   { source: "/are-you-facing-challenges-while-managing-contract-resources", destination: "/blog/are-you-facing-challenges-while-managing-contract-resources/", reason: "Blog post linked without /blog/" },
 
+  // Old WordPress pages from the post-migration 404 report
+  { source: "/help-center", destination: "/contact-us/", reason: "Old help page, no equivalent; contact page is closest" },
+  { source: "/hrms-integration", destination: "/integrations/", reason: "Old HRMS integration page" },
+  { source: "/ai-led-onboarding", destination: "/clms-onboarding-gatepass-management/", reason: "Old onboarding page" },
+  { source: "/time-and-attendance-management-so", destination: "/clms-attendance-shift-overtime-management/", reason: "Truncated link to the attendance page" },
+  { source: "/workforce-management-software-biometric-time-attendance", destination: "/workforce-management-system/", reason: "Old biometric attendance page" },
+  { source: "/home", destination: "/", reason: "WordPress /home/ alias" },
+  { source: "/benefits-of-attendance-management-system", destination: "/blog/benefits-of-attendance-management-system/", reason: "Blog post linked without /blog/" },
+  { source: "/need-of-human-resource-management-system", destination: "/blog/need-of-human-resource-management-system/", reason: "Blog post linked without /blog/" },
+  { source: "/need-of-head-count-system", destination: "/blog/need-of-head-count-system-in-a-company/", reason: "Old slug of the headcount blog post" },
+  { source: "/index.php", destination: "/", reason: "WordPress index.php" },
+  { source: "/index.php/:path*", destination: "/blog/", reason: "WordPress index.php permalink, post not migrated" },
+
+  // WordPress custom post types (portfolio, support, mega menu) and post feeds
+  { source: "/blog/portfolio/:path*", destination: "/blog/", reason: "WordPress portfolio items, no equivalent" },
+  { source: "/blog/support/:path*", destination: "/blog/", reason: "WordPress support/FAQ items and their feeds, no equivalent" },
+  { source: "/blog/mega_menu/:path*", destination: "/blog/", reason: "WordPress mega menu items, not content" },
+  { source: "/blog/:slug/feed", destination: "/blog/:slug/", reason: "WordPress post feed" },
+
   // WordPress archives with no equivalent -> blog index
   { source: "/blog/category/:path*", destination: "/blog/", reason: "WordPress category archive" },
   { source: "/blog/tag/:path*", destination: "/blog/", reason: "WordPress tag archive" },

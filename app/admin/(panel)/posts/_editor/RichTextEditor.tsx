@@ -5,6 +5,7 @@ import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { TextStyle, Color } from "@tiptap/extension-text-style";
+import { Table, TableRow, TableCell, TableHeader } from "@tiptap/extension-table";
 import { uploadImage } from "../../../_actions/posts";
 import styles from "../../../admin.module.css";
 import ColorPicker from "./ColorPicker";
@@ -33,6 +34,10 @@ export default function RichTextEditor({ value, onChange }: Props) {
       Image.configure({ inline: false }),
       TextStyle,
       Color,
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content: value,
     onUpdate: ({ editor: e }) => onChange(e.getHTML()),
@@ -171,6 +176,26 @@ function Toolbar({
       .run();
   };
 
+  const insertTable = async () => {
+    const size = await dialog.prompt({
+      title: "Insert table",
+      message: "Table size as rows x columns (the first row becomes the header row), e.g. 4x3.",
+      defaultValue: "3x3",
+      confirmLabel: "Insert table",
+    });
+    if (size === null) return;
+    const m = size.trim().match(/^(\d{1,2})\s*[x*,]\s*(\d{1,2})$/i);
+    const rows = m ? Number(m[1]) : 0;
+    const cols = m ? Number(m[2]) : 0;
+    if (rows < 1 || rows > 30 || cols < 1 || cols > 10) {
+      await dialog.alert({ tone: "error", title: "Invalid size", message: "Enter rows x columns, up to 30 rows and 10 columns, e.g. 4x3." });
+      return;
+    }
+    chain().insertTable({ rows, cols, withHeaderRow: true }).run();
+  };
+
+  const inTable = editor.isActive("table");
+
   const editAlt = async () => {
     const current = (editor.getAttributes("image").alt as string | undefined) ?? "";
     const alt = await dialog.prompt({ title: "Image alt text", defaultValue: current, confirmLabel: "Save" });
@@ -197,8 +222,21 @@ function Toolbar({
       <span className={styles.toolSep} />
       {btn("Link", "Insert / edit link", editor.isActive("link"), setLink)}
       {btn("Unlink", "Remove link", false, () => chain().extendMarkRange("link").unsetLink().run(), !editor.isActive("link"))}
+      {btn("Table", "Insert table", inTable, insertTable, inTable)}
       {btn(uploading ? "Uploading…" : "Image", "Upload image", false, onImage, uploading)}
       {editor.isActive("image") && btn("Alt text", "Edit image alt text", false, editAlt)}
+      {inTable && (
+        <>
+          <span className={styles.toolSep} />
+          {btn("+ Row", "Add row below", false, () => chain().addRowAfter().run())}
+          {btn("+ Col", "Add column after", false, () => chain().addColumnAfter().run())}
+          {btn("- Row", "Delete row", false, () => chain().deleteRow().run(), !editor.can().deleteRow())}
+          {btn("- Col", "Delete column", false, () => chain().deleteColumn().run(), !editor.can().deleteColumn())}
+          {btn("Header", "Toggle header row", false, () => chain().toggleHeaderRow().run())}
+          {btn("Merge", "Merge or split selected cells", false, () => chain().mergeOrSplit().run())}
+          {btn("Del table", "Delete table", false, () => chain().deleteTable().run())}
+        </>
+      )}
       <span className={styles.toolSep} />
       {btn("↶", "Undo", false, () => chain().undo().run(), !editor.can().undo())}
       {btn("↷", "Redo", false, () => chain().redo().run(), !editor.can().redo())}

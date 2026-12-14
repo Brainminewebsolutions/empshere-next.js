@@ -973,6 +973,12 @@ body {
   border-bottom: 1px solid #e8e8e8;
 }
 
+.blog-prose th {
+  background: #fff5d9;
+  color: #7a5c00;
+  font-weight: 600;
+}
+
 .blog-prose thead th {
   background: #fff5d9;
   color: #7a5c00;
@@ -983,7 +989,8 @@ body {
   background: #fffaf0;
 }
 
-.blog-prose tr:last-child td {
+.blog-prose tr:last-child td,
+.blog-prose tr:last-child th {
   border-bottom: 0;
 }
 

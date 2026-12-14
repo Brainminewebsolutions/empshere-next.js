@@ -10,11 +10,14 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     "p", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s",
     "ul", "ol", "li", "blockquote", "a", "img", "hr", "code", "pre", "span",
+    "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption",
   ],
   allowedAttributes: {
     a: ["href", "target", "rel", "title"],
     img: ["src", "alt", "title", "width", "height", "loading"],
     span: ["style"],
+    th: ["colspan", "rowspan"],
+    td: ["colspan", "rowspan"],
   },
   // Text colour from the editor's colour picker - only a plain colour value
   // survives; every other inline style is dropped.

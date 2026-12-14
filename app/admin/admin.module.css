@@ -936,6 +936,13 @@
 .editorArea :global(.ProseMirror a) { color: #9a7400; text-decoration: underline; }
 .editorArea :global(.ProseMirror img) { max-width: 100%; height: auto; display: block; margin: 16px 0; }
 .editorArea :global(.ProseMirror img.ProseMirror-selectednode) { outline: 3px solid var(--accent); }
+.editorArea :global(.ProseMirror table) { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 16px; overflow: hidden; }
+.editorArea :global(.ProseMirror th),
+.editorArea :global(.ProseMirror td) { border: 1px solid #d8d2c0; padding: 8px 10px; vertical-align: top; position: relative; min-width: 60px; }
+.editorArea :global(.ProseMirror th) { background: #fff5d9; font-weight: 600; text-align: left; }
+.editorArea :global(.ProseMirror td p),
+.editorArea :global(.ProseMirror th p) { margin: 0; }
+.editorArea :global(.ProseMirror .selectedCell::after) { content: ""; position: absolute; inset: 0; background: rgba(239, 176, 0, 0.18); pointer-events: none; }
 .editorArea :global(.ProseMirror hr) { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
 
 .faqItem {
