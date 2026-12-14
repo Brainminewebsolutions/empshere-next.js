@@ -101,6 +101,8 @@ const goneRewrites = [
   { source: '/:a([a-z]+menu-[0-9]+).html', destination: '/api/gone' },
   { source: '/wp-includes/:path*', destination: '/api/gone' },
   { source: '/wp-admin/:path*', destination: '/api/gone' },
+  { source: '/wp-json/:path*', destination: '/api/gone' },
+  { source: '/wp-content/plugins/popup-maker/:path*', destination: '/api/gone' },
   { source: '/:file(wp-[^/]+\\.php)', destination: '/api/gone' },
 ];
 

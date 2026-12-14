@@ -38,6 +38,15 @@ export const redirectRules = [
   { source: "/blog/mega_menu/:path*", destination: "/blog/", reason: "WordPress mega menu items, not content" },
   { source: "/blog/:slug/feed", destination: "/blog/:slug/", reason: "WordPress post feed" },
 
+  // More WordPress leftovers from the Search Console reports
+  { source: "/blog/footers/:path*", destination: "/blog/", reason: "WordPress footer builder items, not content" },
+  { source: "/blog/job/:path*", destination: "/careers/", reason: "WordPress job posts, careers page is closest" },
+  { source: "/portfolio/:path*", destination: "/blog/", reason: "WordPress portfolio, no equivalent" },
+  { source: "/contract-labour-management-software-natcon2023", destination: "/contract-labour-management-system-software/", reason: "Old event page, closest topic page" },
+  { source: "/game-solutions", destination: "/", reason: "Old unrelated page" },
+  { source: "/pricing", destination: "/contact-us/", reason: "No public pricing; contact page is closest" },
+  { source: "/service/:path*", destination: "/", reason: "Old WordPress theme demo page" },
+
   // WordPress archives with no equivalent -> blog index
   { source: "/blog/category/:path*", destination: "/blog/", reason: "WordPress category archive" },
   { source: "/blog/tag/:path*", destination: "/blog/", reason: "WordPress tag archive" },
