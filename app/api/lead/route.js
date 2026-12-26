@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { count, exec } from "@/lib/db";
-import { sendMail } from "@/lib/email/mailer";
+import { leadBcc, sendMail } from "@/lib/email/mailer";
 import { formatIndiaTime, leadEmail, leadSource, thankYouEmail } from "@/lib/email/templates";
 import { looksLikeSpam } from "@/lib/lead-quality";
 import { UTM_FIELDS } from "@/lib/utm";
@@ -169,7 +169,7 @@ export async function POST(request) {
   }
 
   try {
-    await sendMail({ to: leadTo, bcc: process.env.LEAD_BCC, replyTo: { name: lead.name, address: lead.email }, ...leadEmail(lead) });
+    await sendMail({ to: leadTo, bcc: leadBcc(process.env.LEAD_BCC), replyTo: { name: lead.name, address: lead.email }, ...leadEmail(lead) });
   } catch (error) {
     console.error("[api/lead] lead email failed:", error);
     return fail(500, "mail_failed");

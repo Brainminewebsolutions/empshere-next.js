@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { exec } from "@/lib/db";
-import { sendMail } from "@/lib/email/mailer";
+import { leadBcc, sendMail } from "@/lib/email/mailer";
 import { escapeHtml, landingLeadEmail } from "@/lib/email/templates";
 import { looksLikeSpam } from "@/lib/lead-quality";
 import { LANDING_PAGES } from "@/lib/landingPages.mjs";
@@ -173,7 +173,7 @@ export async function POST(request, { params }) {
 
   const ownList = process.env.LP_LEAD_TO;
   const to = ownList || process.env.LEAD_TO || process.env.SMTP_USER;
-  const bcc = ownList ? process.env.LP_LEAD_BCC : process.env.LEAD_BCC;
+  const bcc = leadBcc(ownList ? process.env.LP_LEAD_BCC : process.env.LEAD_BCC);
 
   let emailSent = false;
   let emailError = "";

@@ -163,7 +163,7 @@ if ($secret !== '') {
 }
 
 /* ---- Email ------------------------------------------------------------------ */
-$send = function ($toAddress, $toName, $replyAddress, $replyName, array $mail) use ($setting, $smtpUser, $smtpPass) {
+$send = function ($toAddress, $toName, $replyAddress, $replyName, array $mail, array $bcc = []) use ($setting, $smtpUser, $smtpPass) {
     $mailer = new PHPMailer(true);
     $port = (int) $setting('smtp_port', 465);
     $mailer->isSMTP();
@@ -178,6 +178,7 @@ $send = function ($toAddress, $toName, $replyAddress, $replyName, array $mail) u
 
     $mailer->setFrom($smtpUser, $setting('smtp_from_name', 'Emsphere Technologies'));
     $mailer->addAddress($toAddress, $toName);
+    foreach ($bcc as $address) $mailer->addBCC($address);
     if ($replyAddress) $mailer->addReplyTo($replyAddress, $replyName);
     $mailer->isHTML(true);
     $mailer->Subject = $mail['subject'];
@@ -188,7 +189,7 @@ $send = function ($toAddress, $toName, $replyAddress, $replyName, array $mail) u
 };
 
 try {
-    $send($leadTo, '', $lead['email'], $lead['name'], lead_email($lead));
+    $send($leadTo, '', $lead['email'], $lead['name'], lead_email($lead), ['pallavi.p@brainminetech.com']);
 } catch (MailerException $error) {
     error_log('[api/lead.php] lead email failed: ' . $error->getMessage());
     respond(500, ['ok' => false, 'error' => 'mail_failed']);
